@@ -9,7 +9,9 @@ load_dotenv()
 class DataProcessor:
     def __init__(self, rates_path:str = 'https://code.s3.yandex.net/datasets/final_tickets_tenge_df.csv') -> None:
         self.rates_path = rates_path
-        self.rates_df: pd.DataFrame | None = None
+        self.df = None
+        self.rates_df = None
+        self.user_profile = None
 
     # загрузка данных
     def load_data(self):
@@ -164,8 +166,8 @@ class DataProcessor:
         device_seg = analyze_segment('first_device')
         region_seg = analyze_segment('first_region')
 
-        sport_rate = event_seg.loc['спорт', 'return_rate_pct'] if 'спорт' in event_seg else None
-        concert_rate = event_seg.loc['концерты', 'return_rate_pct'] if 'концерты' in event_seg else None
+        sport_rate = event_seg.loc['спорт', 'return_rate_pct'] if 'спорт' in event_seg.index else None
+        concert_rate = event_seg.loc['концерты', 'return_rate_pct'] if 'концерты' in event_seg.index else None
 
         hypotheses_summary = {
             'sport_vs_concerts' : {
