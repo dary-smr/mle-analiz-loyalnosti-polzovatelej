@@ -166,19 +166,37 @@ class DataProcessor:
         device_seg = analyze_segment('first_device')
         region_seg = analyze_segment('first_region')
 
+        # Проверка Гипотезы 1: возвраты в сегменте 'спорт' выше, чем в 'концертах'
         sport_rate = event_seg.loc['спорт', 'return_rate_pct'] if 'спорт' in event_seg.index else None
         concert_rate = event_seg.loc['концерты', 'return_rate_pct'] if 'концерты' in event_seg.index else None
 
+        if sport_rate is not None and concert_rate is not None:
+            hyp1_confirmed = bool(sport_rate > concert_rate)
+        else:
+            hyp1_confirmed = False
+
+        # Проверка Гипотезы 2: в крупнейших регионах (топ-2 по числу пользователей)
+        # доля возвратов выше, чем в остальных менее массовых регионах (остальные из топ-10)
+        top2_regions = region_seg.head(2)
+        other_top_regions = region_seg.iloc[2:10]
+
+        top2_mean_return = round(top2_regions['return_rate_pct'].mean(), 2)
+        other_mean_return = round(other_top_regions['return_rate_pct'].mean(), 2)
+        hyp2_confirmed = bool(top2_mean_return > other_mean_return)
+
         hypotheses_summary = {
-            'sport_vs_concerts' : {
+            'sport_vs_concerts': {
                 'sport_return_rate_pct': sport_rate,
-                'concerts_return_rate_pct' : concert_rate,
-                'confirmed' : bool(sport_rate > concert_rate) 
+                'concerts_return_rate_pct': concert_rate,
+                'confirmed': hyp1_confirmed,
             },
             'top_regions_vs_others': {
+                'top2_regions': list(top2_regions.index),
+                'top2_mean_return_pct': top2_mean_return,
+                'other_top_mean_return_pct': other_mean_return,
                 'top10_regions_table': region_seg.head(10),
-                'confirmed': False
-            }
+                'confirmed': hyp2_confirmed,
+            },
         }
 
         return {
